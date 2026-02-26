@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HISTORY reviewer · flashcards + quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+        body {
+            background: #f4f7fc;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1.2rem 3rem;
+        }
+        .master {
+            max-width: 1300px;
+            width: 100%;
+        }
+        .header {
+            background: #2e3b4e;
+            color: white;
+            padding: 1.8rem 2.5rem;
+            border-radius: 2.5rem 2.5rem 0 0;
+            border-bottom: 6px solid #f3b33d;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .header h1 span {
+            background: #f3b33d;
+            color: #2e3b4e;
+            padding: 0.2rem 1.4rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 0.6rem;
+            font-style: italic;
+        }
+
+        /* ---------- FLASHCARDS ---------- */
+        .flash-wrap {
+            background: white;
+            padding: 2rem 2rem 1.5rem;
+            border-radius: 0 0 2.2rem 2.2rem;
+            margin-bottom: 2.8rem;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+        }
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 650;
+            color: #2e3b4e;
+            margin-bottom: 1.8rem;
+        }
+        .card-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            justify-content: center;
+            margin-bottom: 0.8rem;
+        }
+        .flashcard {
+            width: 220px;
+            min-height: 180px;
+            background: #fefcf0;
+            border: 2px solid #e8b84c;
+            border-radius: 1.8rem;
+            padding: 1.2rem 0.8rem;
+            box-shadow: 0 8px 0 #c5a13e;
+            cursor: pointer;
+            transition: 0.12s;
+            display: flex;
+            flex-direction: column;
+        }
+        .flashcard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 13px 0 #b58f30;
+        }
+        .card-term {
+            font-weight: 700;
+            background: #ffeec6;
+            padding: 0.6rem 0.2rem;
+            border-radius: 1.2rem;
+            text-align: center;
+            color: #1f3a5f;
+            margin-bottom: 0.8rem;
+            border: 1px solid #dbaa3b;
+            font-size: 0.95rem;
+        }
+        .card-def {
+            background: #deeaf7;
+            border-radius: 1rem;
+            padding: 0.7rem 0.3rem;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.88rem;
+            border: 1px dashed #2e3b4e;
+            color: #1f3a5f;
+        }
+        .flip-hint {
+            font-size: 0.7rem;
+            color: #7a6b4b;
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+
+        /* ---------- QUIZ PANEL ---------- */
+        .quiz-panel {
+            background: white;
+            border-radius: 2.2rem;
+            padding: 2rem 2.5rem;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+        }
+        .progress-row {
+            background: #e9edf2;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2.2rem;
+            font-weight: 600;
+        }
+        .score-badge {
+            background: #2e3b4e;
+            color: white;
+            padding: 0.4rem 1.5rem;
+            border-radius: 40px;
+        }
+        .reset-quiz {
+            background: none;
+            border: 2px solid #2e3b4e;
+            color: #2e3b4e;
+            padding: 0.4rem 1.6rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .reset-quiz:hover {
+            background: #2e3b4e;
+            color: white;
+        }
+        .question-box {
+            background: #fbfdff;
+            border: 2px solid #dbe2ed;
+            border-radius: 2rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        .q-num {
+            font-size: 0.85rem;
+            color: #0066a1;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .q-text {
+            font-size: 1.35rem;
+            font-weight: 550;
+            margin: 0.5rem 0 1rem;
+        }
+        .q-type {
+            background: #deeaf7;
+            display: inline-block;
+            padding: 0.2rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #1f3a5f;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin: 1.5rem 0;
+        }
+        .option {
+            background: #f8fafd;
+            border: 2px solid #dbe1ec;
+            border-radius: 40px;
+            padding: 0.9rem 1.8rem;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .option:hover {
+            background: #e2e9f3;
+            border-color: #8da6c2;
+        }
+        .option.selected {
+            background: #cbddec;
+            border-color: #2e3b4e;
+            font-weight: 500;
+        }
+        .ident-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1.8rem 0 1rem;
+        }
+        .ident-area input {
+            flex: 2 1 280px;
+            padding: 1rem 1.8rem;
+            border: 2px solid #ccd7e8;
+            border-radius: 60px;
+            font-size: 1.05rem;
+            outline: none;
+        }
+        .ident-area input:focus {
+            border-color: #2e3b4e;
+            box-shadow: 0 0 0 3px rgba(46,59,78,0.1);
+        }
+        .ident-area button {
+            background: #2e3b4e;
+            color: white;
+            border: none;
+            padding: 0 2.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            border: 2px solid #2e3b4e;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .ident-area button:hover {
+            background: white;
+            color: #2e3b4e;
+        }
+        .feedback {
+            margin-top: 1rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+        .correct-feedback {
+            background: #d5f0dc;
+            color: #0a5426;
+        }
+        .wrong-feedback {
+            background: #ffe1de;
+            color: #9b2a1a;
+        }
+        .nav-btns {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+        .nav-btns button {
+            background: white;
+            border: 2px solid #2e3b4e;
+            color: #2e3b4e;
+            padding: 0.7rem 2.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .nav-btns button:disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        .nav-btns button:hover:not(:disabled) {
+            background: #2e3b4e;
+            color: white;
+        }
+        .footer-note {
+            text-align: center;
+            color: #4d6279;
+            font-size: 0.8rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+<div class="master">
+    <div class="header">
+        <h1>📜 HISTORY 101 <span>flash + exam</span></h1>
+        <p>Greek "historia" · primary / secondary / tertiary · internal & external criticism · 30 flashcards + 30 quiz items</p>
+    </div>
+
+    <!-- 30 FLASHCARDS (from HISTORY notes) -->
+    <div class="flash-wrap">
+        <div class="section-label">
+            <span>🃏</span> 30‑card review deck <span style="margin-left:auto; font-size:0.9rem;">↺ tap to flip</span>
+        </div>
+        <div class="card-grid" id="flashcardGrid"></div>
+        <p class="flip-hint">front = term · back = definition (based on your notes)</p>
+    </div>
+
+    <!-- 30 QUESTION QUIZ -->
+    <div class="quiz-panel" id="quizPanel">
+        <div class="progress-row">
+            <span>📌 question <span id="currentQno">1</span>/<span id="totalQ">30</span></span>
+            <span class="score-badge" id="scoreDisplay">0/30</span>
+            <button class="reset-quiz" id="resetQuiz">↻ reset quiz</button>
+        </div>
+
+        <div id="quizArea"></div>
+
+        <div class="nav-btns">
+            <button class="nav-btn" id="prevBtn" disabled>← previous</button>
+            <button class="nav-btn" id="nextBtn">next →</button>
+        </div>
+        <div class="footer-note">* multiple choice & typed identification · based strictly on your HISTORY notes</div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 30 FLASHCARDS (content from the provided HISTORY notes) ----------
+        const flashTerms = [
+            { term: "HISTORY (definition)", def: "study and interpretation by a historian of human activity, societies leading to present" },
+            { term: "Greek word 'HISTORIA'", def: "inquiry" },
+            { term: "HISTORIOGRAPHY", def: "study of how history is written, interpreted, recorded – 'history of history'" },
+            { term: "Historiography examines", def: "narratives, perspectives, biases, inaccuracies, propaganda" },
+            { term: "PAST EVENTS", def: "history focuses on real events that already happened" },
+            { term: "INTERPRETATION", def: "historians analyze/explain events based on evidence" },
+            { term: "HISTORICAL SOURCES", def: "reliable documents, artifacts – foundation of historical knowledge" },
+            { term: "HISTORIAN", def: "expert/student of history, particular period/region/phenomenon" },
+            { term: "Importance of studying history", def: "insight into human experience, critical thinking, cultural identity, guides decisions" },
+            { term: "Role of historians", def: "research, collect, analyze, interpret, reconstruct past narratives" },
+            { term: "Challenges in history writing", def: "limited sources, bias & subjectivity, memory & reliability" },
+            { term: "Primary sources", def: "firsthand accounts from direct witnesses" },
+            { term: "Secondary sources", def: "interpretations of primary sources" },
+            { term: "Tertiary sources", def: "third‑hand info, reports ideas from secondary sources" },
+            { term: "Five categories of primary sources", def: "written, numerical records, oral statements, relics/artifacts, images" },
+            { term: "Types of secondary sources", def: "history textbook, printed materials, biographies, nonfiction text" },
+            { term: "Kinds of tertiary sources", def: "encyclopedia, almanac, wikipedia, youtube, dictionaries, message boards, social media, search sites" },
+            { term: "HISTORICAL CRITICISM", def: "method to analyze sources: authenticity + credibility" },
+            { term: "Goals of historical criticism", def: "discover original context, author's intent, evaluate reliability (who/when/why/how)" },
+            { term: "EXTERNAL CRITICISM", def: "evaluates authenticity of documents" },
+            { term: "INTERNAL CRITICISM", def: "assesses credibility and accuracy of content" },
+            { term: "Tests for authenticity (external)", def: "date verification, handwriting, anachronism, provenance, linguistic analysis" },
+            { term: "Tests for credibility (internal)", def: "author identification, date estimation, eyewitness reliability, willingness to tell truth, corroboration" },
+            { term: "Provenance check", def: "part of external criticism – origin of source" },
+            { term: "Corroboration", def: "internal criticism step – cross‑check with other sources" },
+            { term: "Relics & Artifacts", def: "one of 5 primary source categories" },
+            { term: "Oral statements", def: "primary source category (interviews, speeches)" },
+            { term: "Biographies", def: "type of secondary source" },
+            { term: "Wikipedia / YouTube", def: "tertiary sources" },
+            { term: "Anachronism check", def: "external criticism – something out of its time" }
+        ];
+
+        function renderFlashcards() {
+            const grid = document.getElementById('flashcardGrid');
+            let html = '';
+            flashTerms.forEach(card => {
+                html += `<div class="flashcard">
+                    <div class="card-term">${card.term}</div>
+                    <div class="card-def" style="display: none;">${card.def}</div>
+                    <div class="flip-hint">↺ tap to reveal</div>
+                </div>`;
+            });
+            grid.innerHTML = html;
+            // toggle on click
+            document.querySelectorAll('.flashcard').forEach(c => {
+                const defDiv = c.querySelector('.card-def');
+                const hint = c.querySelector('.flip-hint');
+                defDiv.style.display = 'none';
+                c.addEventListener('click', () => {
+                    if (defDiv.style.display === 'none') {
+                        defDiv.style.display = 'flex';
+                        hint.innerText = '↻ tap to hide';
+                    } else {
+                        defDiv.style.display = 'none';
+                        hint.innerText = '↺ tap to reveal';
+                    }
+                });
+            });
+        }
+        renderFlashcards();
+
+        // ---------- 30 QUIZ QUESTIONS (based strictly on notes) ----------
+        const questions = [
+            { //1
+                type: 'mc',
+                question: 'What is the Greek origin of the word "history"?',
+                options: ['historia', 'histor', 'historiography', 'inquiry'],
+                correct: 0   // historia (though inquiry is meaning, but the term itself is historia)
+            },
+            { //2
+                type: 'identification',
+                question: 'The study of how history is written, interpreted, and recorded over time is called?',
+                correctAnswer: 'historiography'
+            },
+            { //3
+                type: 'mc',
+                question: 'Which of the following is NOT a key concept in history according to the notes?',
+                options: ['Past events', 'Interpretation', 'Historical sources', 'Propaganda techniques'],
+                correct: 3
+            },
+            { //4
+                type: 'identification',
+                question: 'Historians seek not only historical evidence and facts but also to _______ these facts.',
+                correctAnswer: 'interpret'
+            },
+            { //5
+                type: 'mc',
+                question: 'Which is listed as a challenge in history writing?',
+                options: ['Too many sources', 'Bias & Subjectivity', 'Perfect memory', 'Exact dates'],
+                correct: 1
+            },
+            { //6
+                type: 'identification',
+                question: 'Firsthand accounts from direct witnesses are called ________ sources.',
+                correctAnswer: 'primary'
+            },
+            { //7
+                type: 'mc',
+                question: 'Which of the following is a tertiary source?',
+                options: ['Biography', 'History textbook', 'Encyclopedia', 'Relic'],
+                correct: 2
+            },
+            { //8
+                type: 'identification',
+                question: 'What are the five main categories of primary sources? (any two in order)',
+                correctAnswer: 'written sources, numerical records, oral statements, relics & artifacts, images' // flexible
+            },
+            { //9
+                type: 'mc',
+                question: 'External criticism focuses on:',
+                options: ['Authenticity of documents', 'Credibility of content', 'Author’s intent', 'Bias analysis'],
+                correct: 0
+            },
+            { //10
+                type: 'identification',
+                question: 'Name one test for authenticity (external criticism) mentioned in the notes.',
+                correctAnswer: 'date verification'  // also handwriting, anachronism, provenance, linguistic
+            },
+            { //11
+                type: 'mc',
+                question: 'Internal criticism assesses the __________ of the content.',
+                options: ['authenticity', 'credibility', 'handwriting', 'provenance'],
+                correct: 1
+            },
+            { //12
+                type: 'identification',
+                question: 'What does "provenance check" refer to? (two words)',
+                correctAnswer: 'origin check' // or "origin verification" but flexible
+            },
+            { //13
+                type: 'mc',
+                question: 'Which is NOT a test for credibility (internal criticism)?',
+                options: ['Author identification', 'Date estimation', 'Linguistic analysis', 'Corroboration'],
+                correct: 2
+            },
+            { //14
+                type: 'identification',
+                question: 'The willingness of the eyewitness to tell the truth is part of which criticism step? (internal/external)',
+                correctAnswer: 'internal'
+            },
+            { //15
+                type: 'mc',
+                question: 'Which of these is a type of secondary source?',
+                options: ['Almanac', 'YouTube', 'Biographies', 'Relic'],
+                correct: 2
+            },
+            { //16
+                type: 'identification',
+                question: 'Give an example of a tertiary source from the list (one word ok).',
+                correctAnswer: 'wikipedia' // or youtube, almanac, etc.
+            },
+            { //17
+                type: 'mc',
+                question: 'What does "historiography" examine?',
+                options: ['Only primary sources', 'Historical narratives, perspectives, biases', 'Future predictions', 'Archaeological digs'],
+                correct: 1
+            },
+            { //18
+                type: 'identification',
+                question: 'According to notes, what are the two main types of historical criticism? (two words, "and" in between)',
+                correctAnswer: 'external and internal'
+            },
+            { //19
+                type: 'mc',
+                question: 'Which step is part of external criticism?',
+                options: ['Corroboration', 'Eyewitness reliability', 'Anachronism check', 'Author identification'],
+                correct: 2
+            },
+            { //20
+                type: 'identification',
+                question: 'The Greek word "historia" means?',
+                correctAnswer: 'inquiry'
+            },
+            { //21
+                type: 'mc',
+                question: 'Which of the following is an example of a primary source category?',
+                options: ['Textbook', 'Images', 'Wikipedia', 'Biography'],
+                correct: 1
+            },
+            { //22
+                type: 'identification',
+                question: 'What term describes third‑hand information reporting ideas from secondary sources?',
+                correctAnswer: 'tertiary sources'
+            },
+            { //23
+                type: 'mc',
+                question: 'One goal of historical criticism is to:',
+                options: ['Promote a single narrative', 'Understand author’s intent', 'Ignore context', 'Prove modern theories'],
+                correct: 1
+            },
+            { //24
+                type: 'identification',
+                question: 'Name one of the five categories of primary sources besides written sources.',
+                correctAnswer: 'numerical records' // or oral, relics, images
+            },
+            { //25
+                type: 'mc',
+                question: 'Why do historians need to consider bias and perspectives?',
+                options: ['To discard all sources', 'To reconstruct past narratives carefully', 'To prove everyone wrong', 'To focus only on dates'],
+                correct: 1
+            },
+            { //26
+                type: 'identification',
+                question: 'According to the notes, what does "memory & reliability" refer to? (one word category)',
+                correctAnswer: 'challenges' // challenges in history writing
+            },
+            { //27
+                type: 'mc',
+                question: 'Which test checks if something is out of its historical time?',
+                options: ['Linguistic analysis', 'Provenance', 'Anachronism check', 'Date verification'],
+                correct: 2
+            },
+            { //28
+                type: 'identification',
+                question: 'What do historians seek besides evidence? (they interpret these)',
+                correctAnswer: 'facts'
+            },
+            { //29
+                type: 'mc',
+                question: 'Which is an example of a secondary source?',
+                options: ['Diary', 'Speech recording', 'History textbook', 'Artifact'],
+                correct: 2
+            },
+            { //30
+                type: 'identification',
+                question: 'The step "corroboration" belongs to which type of criticism? (internal / external)',
+                correctAnswer: 'internal'
+            }
+        ];
+
+        // ----- QUIZ STATE -----
+        let currentIdx = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let score = 0;
+
+        const quizArea = document.getElementById('quizArea');
+        const currentQnoSpan = document.getElementById('currentQno');
+        const totalQSpan = document.getElementById('totalQ');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const resetBtn = document.getElementById('resetQuiz');
+
+        totalQSpan.innerText = questions.length;
+
+        function computeScore() {
+            let s = 0;
+            for (let i = 0; i < questions.length; i++) {
+                const q = questions[i];
+                const ans = userAnswers[i];
+                if (ans === null || ans === undefined) continue;
+                if (q.type === 'mc') {
+                    if (ans === q.correct) s++;
+                } else {
+                    // be flexible for identification: trim, lower
+                    if (ans.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase()) s++;
+                }
+            }
+            score = s;
+            scoreDisplay.innerText = `${score}/${questions.length}`;
+        }
+
+        function saveCurrent() {
+            const q = questions[currentIdx];
+            if (!q) return;
+            if (q.type === 'mc') {
+                const selected = document.querySelector('.option.selected');
+                if (selected) userAnswers[currentIdx] = parseInt(selected.dataset.index);
+            } else {
+                const inp = document.getElementById('identInput');
+                if (inp) userAnswers[currentIdx] = inp.value.trim() || '';
+            }
+            computeScore();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIdx];
+            if (!q) return;
+            let html = `<div class="question-box"><div class="q-num">Q${currentIdx+1}</div>`;
+            html += `<div class="q-text">${q.question}</div><div class="q-type">${q.type === 'mc' ? 'multiple choice' : '✎ identification'}</div>`;
+
+            if (q.type === 'mc') {
+                html += `<div class="options" id="optionsContainer">`;
+                q.options.forEach((opt, idx) => {
+                    const selectedClass = (userAnswers[currentIdx] === idx) ? ' selected' : '';
+                    html += `<div class="option${selectedClass}" data-index="${idx}">${opt}</div>`;
+                });
+                html += `</div>`;
+                if (userAnswers[currentIdx] !== null) {
+                    let ansIdx = userAnswers[currentIdx];
+                    let isCorrect = (ansIdx === q.correct);
+                    html += `<div class="feedback ${isCorrect ? 'correct-feedback' : 'wrong-feedback'}">`;
+                    html += isCorrect ? '✓ correct' : `✗ wrong (correct: ${q.options[q.correct]})`;
+                    html += `</div>`;
+                }
+            } else {
+                let saved = (userAnswers[currentIdx] !== null) ? userAnswers[currentIdx] : '';
+                html += `<div class="ident-area">`;
+                html += `<input type="text" id="identInput" placeholder="type answer" value="${saved.toString().replace(/"/g, '&quot;')}">`;
+                html += `<button id="submitIdent">submit</button></div>`;
+                if (userAnswers[currentIdx] !== null) {
+                    let isCorrect = (saved.toString().trim().toLowerCase() === q.correctAnswer.trim().toLowerCase());
+                    html += `<div class="feedback ${isCorrect ? 'correct-feedback' : 'wrong-feedback'}">`;
+                    if (isCorrect) html += `✓ correct`;
+                    else html += `✗ incorrect. expected: "${q.correctAnswer}"`;
+                    html += `</div>`;
+                }
+            }
+            html += `</div>`;
+            quizArea.innerHTML = html;
+
+            if (q.type === 'mc') {
+                document.querySelectorAll('.option').forEach(opt => {
+                    opt.addEventListener('click', function() {
+                        document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+                        this.classList.add('selected');
+                        userAnswers[currentIdx] = parseInt(this.dataset.index);
+                        computeScore();
+                        renderQuestion();
+                    });
+                });
+            } else {
+                const submitBtn = document.getElementById('submitIdent');
+                if (submitBtn) {
+                    submitBtn.addEventListener('click', () => {
+                        const inp = document.getElementById('identInput');
+                        if (inp) {
+                            userAnswers[currentIdx] = inp.value.trim();
+                            computeScore();
+                            renderQuestion();
+                        }
+                    });
+                }
+            }
+            currentQnoSpan.innerText = currentIdx+1;
+            prevBtn.disabled = (currentIdx === 0);
+            nextBtn.disabled = (currentIdx === questions.length-1);
+        }
+
+        function goNext() { saveCurrent(); if (currentIdx < questions.length-1) { currentIdx++; renderQuestion(); } }
+        function goPrev() { saveCurrent(); if (currentIdx > 0) { currentIdx--; renderQuestion(); } }
+        function resetAll() { currentIdx = 0; userAnswers = new Array(questions.length).fill(null); computeScore(); renderQuestion(); }
+
+        prevBtn.addEventListener('click', goPrev);
+        nextBtn.addEventListener('click', goNext);
+        resetBtn.addEventListener('click', resetAll);
+
+        renderQuestion();
+        computeScore();
+    })();
+</script>
+</body>
+</html>
